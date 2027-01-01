@@ -23,3 +23,12 @@ Install Android export templates from the matching Godot version, Android SDK, a
 
 ## Honest status
 This is an early playable source prototype, not a finished game. The city is made from primitive greybox geometry. The car and school systems are first-pass greybox mechanics and still need in-editor testing and refinement. NPCs, a wider vehicle catalogue, real car trading, polished mobile UI, sound, animations, production art, and a tested Android APK are not implemented yet.
+
+
+## Телефон, заказы и разборка техники
+
+- В приложении «Объявления» доступны тестовые объявления автомобилей и смартфонов: поиск, просмотр описания, игровая проверка, сообщения продавцу, торг и покупка.
+- Вкладка «Заказы» содержит игровые заявки клиентов. Для сдачи заказа нужно владеть подходящим автомобилем или смартфоном; награда начисляется на наличные.
+- Вкладка «Разборка» — домашняя мастерская. Купленные смартфоны можно разобрать; устройство удаляется из инвентаря, а выручка от деталей начисляется случайно в пределах заданного игрового диапазона.
+- Почта показывает уведомления о доступных заказах, покупках и завершённой разборке. Переписки и почтовые уведомления сохраняются в `user://phone.cfg`.
+- Заказы, цены, продавцы и проверки — внутриигровые данные, не реальные объявления или внешние сервисы. Сроки в карточках заказов пока информационные и не отсчитываются игровым таймером.
