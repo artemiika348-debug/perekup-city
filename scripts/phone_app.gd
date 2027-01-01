@@ -21,6 +21,7 @@ var mail_items: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	add_to_group("phone_app")
 	_build_shell()
 	show_tab("Объявления")
 
