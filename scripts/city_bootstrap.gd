@@ -22,6 +22,7 @@ func _ready() -> void:
 	_create_world()
 	_create_player()
 	_create_interactive_locations()
+	_create_repair_stations()
 	_create_hud()
 	_show_chapter()
 
@@ -209,3 +210,19 @@ func _create_interactive_locations() -> void:
 	gate_collision.size = Vector3(3, 2, 1)
 	gate_shape.shape = gate_collision
 	school_gate.add_child(gate_shape)
+
+
+func _create_repair_stations() -> void:
+	var home_desk := RepairStation.new()
+	home_desk.name = "Домашний рабочий стол"
+	home_desk.station_kind = "phone"
+	home_desk.station_title = "ДОМАШНИЙ СТОЛ • РЕМОНТ ТЕЛЕФОНОВ"
+	add_child(home_desk)
+	home_desk.position = Vector3(-30, 0, -30)
+
+	var garage := RepairStation.new()
+	garage.name = "Гараж / сарай"
+	garage.station_kind = "car"
+	garage.station_title = "ГАРАЖ • РЕМОНТ АВТО"
+	add_child(garage)
+	garage.position = Vector3(-12, 0, -10)
