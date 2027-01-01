@@ -21,6 +21,7 @@ func _ready() -> void:
 	_setup_input()
 	_create_world()
 	_create_player()
+	_create_interactive_locations()
 	_create_hud()
 	_show_chapter()
 
@@ -111,6 +112,8 @@ func _create_hud() -> void:
 	controls.position = Vector2(24, 650)
 	controls.add_theme_font_size_override("font_size", 18)
 	hud.add_child(controls)
+	var game_hud := GameHud.new()
+	hud.add_child(game_hud)
 
 	intro_layer = CanvasLayer.new()
 	intro_layer.layer = 5
@@ -168,3 +171,41 @@ func _next_chapter() -> void:
 
 func _finish_intro() -> void:
 	intro_layer.queue_free()
+
+
+func _create_interactive_locations() -> void:
+	var dealer := Dealership.new()
+	dealer.name = "Автосалон"
+	add_child(dealer)
+	dealer.position = Vector3(-12, 1, 5)
+	var dealer_mesh := MeshInstance3D.new()
+	var dealer_box := BoxMesh.new()
+	dealer_box.size = Vector3(8, 2, 6)
+	dealer_mesh.mesh = dealer_box
+	var dealer_material := StandardMaterial3D.new()
+	dealer_material.albedo_color = Color(0.12, 0.32, 0.58)
+	dealer_mesh.material_override = dealer_material
+	dealer.add_child(dealer_mesh)
+	var dealer_shape := CollisionShape3D.new()
+	var dealer_collision := BoxShape3D.new()
+	dealer_collision.size = Vector3(8, 2, 6)
+	dealer_shape.shape = dealer_collision
+	dealer.add_child(dealer_shape)
+
+	var school_gate := SchoolGate.new()
+	school_gate.name = "Вход в школу"
+	add_child(school_gate)
+	school_gate.position = Vector3(25, 1, 15)
+	var gate_mesh := MeshInstance3D.new()
+	var gate_box := BoxMesh.new()
+	gate_box.size = Vector3(3, 2, 1)
+	gate_mesh.mesh = gate_box
+	var gate_material := StandardMaterial3D.new()
+	gate_material.albedo_color = Color(0.15, 0.45, 0.2)
+	gate_mesh.material_override = gate_material
+	school_gate.add_child(gate_mesh)
+	var gate_shape := CollisionShape3D.new()
+	var gate_collision := BoxShape3D.new()
+	gate_collision.size = Vector3(3, 2, 1)
+	gate_shape.shape = gate_collision
+	school_gate.add_child(gate_shape)
