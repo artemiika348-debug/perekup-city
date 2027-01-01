@@ -20,25 +20,35 @@ jobs:
     steps:
       - name: Checkout Godot project
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
-      - name: Prepare Godot export templates
+      - name: Configure Godot Android environment
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
           if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot ~/.config/
+            mv /root/.config/godot ~/.config/godot
           fi
           if [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
-            cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
+            mv "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
           fi
+          mkdir -p ~/.config/godot
+          touch ~/.config/godot/editor_settings-4.3.tres
+          if ! grep -q 'export/android/java_sdk_path' ~/.config/godot/editor_settings-4.3.tres; then
+            echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> ~/.config/godot/editor_settings-4.3.tres
+          fi
+          if ! grep -q 'export/android/android_sdk_path' ~/.config/godot/editor_settings-4.3.tres; then
+            echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> ~/.config/godot/editor_settings-4.3.tres
+          fi
+          ls -la ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
       - name: Import project resources
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --editor --path . --import
 
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --export-debug "Android" build/android/PerekupCity.apk
+          godot --headless --verbose --path . --export-debug "Android" build/android/PerekupCity.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
