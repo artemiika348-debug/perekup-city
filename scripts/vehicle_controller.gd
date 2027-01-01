@@ -63,6 +63,12 @@ func _physics_process(delta: float) -> void:
 		return
 	var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
 	var steer := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	if driver.move_vector.length() > 0.05:
+		throttle = -driver.move_vector.y
+		steer = driver.move_vector.x
+	camera_pivot.rotation.y -= driver.look_delta.x * driver.look_sensitivity
+	camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - driver.look_delta.y * driver.look_sensitivity, -0.75, 0.15)
+	driver.look_delta = Vector2.ZERO
 	if Input.is_action_pressed("brake"):
 		current_speed = move_toward(current_speed, 0.0, brake_power * delta)
 	else:
