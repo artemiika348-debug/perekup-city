@@ -105,3 +105,18 @@ func is_driven() -> bool:
 
 func mobile_exit() -> void:
 	_exit_vehicle()
+
+func _add_box_visual(box_size: Vector3, pos: Vector3, tint: Color, transparent := false) -> void:
+	var part := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = box_size
+	part.mesh = shape
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.28 if transparent else 0.55
+	if transparent:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	part.material_override = mat
+	part.position = pos
+	add_child(part)
