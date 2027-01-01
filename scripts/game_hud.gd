@@ -25,6 +25,15 @@ func _ready() -> void:
 	action_button.custom_minimum_size = Vector2(220, 65)
 	action_button.pressed.connect(_on_action_pressed)
 	add_child(action_button)
+	var phone_button := Button.new()
+	phone_button.text = "ТЕЛЕФОН"
+	phone_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	phone_button.position = Vector2(-250, -185)
+	phone_button.custom_minimum_size = Vector2(220, 65)
+	add_child(phone_button)
+	var phone := PhoneApp.new()
+	add_child(phone)
+	phone_button.pressed.connect(phone.toggle)
 
 func _update_money(amount: int) -> void:
 	money_label.text = "Деньги: %s ₽   |   Цель: 180 000 000 ₽" % _format_money(amount)
