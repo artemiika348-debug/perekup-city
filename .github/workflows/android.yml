@@ -1,4 +1,4 @@
-name: Android APK
+name: Godot Android APK
 
 on:
   push:
@@ -9,63 +9,60 @@ on:
 permissions:
   contents: read
 
-env:
-  ANDROID_HOME: /usr/local/lib/android/sdk
-  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
 jobs:
-  test-and-build:
-    name: Test and build Capacitor Android app
+  godot-android:
+    name: Validate and export Godot 4.3 Android game
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Godot and export templates
+        uses: chickensoft-games/setup-godot@v1
         with:
-          node-version: 20
+          version: 4.3.0
+          include-templates: true
 
-      - name: Install Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Validate JavaScript
-        run: node --check www/game.js
-
-      - name: Run tests
-        run: npm test
-
-      - name: Install Android platform
+      - name: Install Android SDK components and create debug keystore
+        shell: bash
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null
           "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p "$HOME/.android" build/android
+          keytool -genkeypair -noprompt -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Generate and sync Android project
+      - name: Import project and validate GDScript
         run: |
-          npx cap add android
-          npx cap sync android
+          godot --headless --editor --path . --quit
 
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Export Android debug APK
+        run: |
+          godot --headless --path . --export-debug "Android" build/android/PerekupCity.apk
 
       - name: Verify APK
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          file android/app/build/outputs/apk/debug/app-debug.apk
+          test -s build/android/PerekupCity.apk
+          file build/android/PerekupCity.apk
 
-      - name: Upload APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: perekup-city-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: perekup-city-godot-android
+          path: build/android/PerekupCity.apk
           if-no-files-found: error
           retention-days: 30
