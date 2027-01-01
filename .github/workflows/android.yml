@@ -1,4 +1,4 @@
-name: Godot Android APK
+name: Android APK
 
 on:
   push:
@@ -9,70 +9,62 @@ on:
 permissions:
   contents: read
 
-env:
-  GODOT_VERSION: "4.3"
-  ANDROID_SDK_ROOT: "/usr/lib/android-sdk"
-
 jobs:
-  build-android:
+  test-and-build:
+    name: Test and build Capacitor Android app
     runs-on: ubuntu-24.04
-    container:
-      image: barichello/godot-ci:4.3
     steps:
-      - name: Checkout Godot project
+      - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          lfs: true
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Configure Android SDK packages
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate JavaScript
+        run: node --check www/game.js
+
+      - name: Run tests
+        run: npm test
+
+      - name: Install Android platform
         run: |
-          yes | sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" --licenses >/dev/null || true
-          sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;33.0.2" \
-            "build-tools;34.0.0" \
-            "ndk;23.2.8568313" \
-            "cmake;3.10.2.4988404"
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses >/dev/null
 
-      - name: Configure Godot Android environment
+      - name: Generate and sync Android project
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/godot ~/.android
-          if [ -d /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ]; then
-            cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
-          fi
-          cat > ~/.config/godot/editor_settings-4.3.tres <<'EOF'
-          [gd_resource type="EditorSettings" format=3]
+          npx cap add android
+          npx cap sync android
 
-          [resource]
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          EOF
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
-            -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA -keysize 2048 -validity 10000
-          test -s ~/.android/debug.keystore
-          test -d "${ANDROID_SDK_ROOT}/platforms/android-34"
-          test -d "${ANDROID_SDK_ROOT}/build-tools/33.0.2"
-          test -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-
-      - name: Import project resources
-        run: godot --headless --editor --path . --import
-
-      - name: Export Android debug APK
-        run: |
-          mkdir -p build/android
-          godot --headless --verbose --path . --export-debug "Android" build/android/PerekupCity.apk
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK
         run: |
-          test -s build/android/PerekupCity.apk
-          file build/android/PerekupCity.apk
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          file android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: perekup-city-android-debug
-          path: build/android/PerekupCity.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
