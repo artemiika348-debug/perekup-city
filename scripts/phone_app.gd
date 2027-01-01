@@ -28,7 +28,8 @@ var current_tab := "Объявления"
 var conversations: Dictionary = {}
 var mail_items: Array[Dictionary] = [
 	{"from": "АвтоПроверка", "subject": "Добро пожаловать", "body": "Проверяй историю и состояние автомобилей перед покупкой. Данные в прототипе игровые."},
-	{"from": "Мама", "subject": "Не забудь про школу", "body": "Сегодня учебный день. Не опаздывай на уроки!"}
+	{"from": "Мама", "subject": "Не забудь про школу", "body": "Сегодня учебный день. Не опаздывай на уроки!"},
+	{"from": "Заказы", "subject": "Новые заказы доступны", "body": "Открой вкладку «Заказы». Клиенты ищут автомобили и смартфоны. Купи подходящую технику и сдай заказ за вознаграждение."}
 ]
 
 func _ready() -> void:
@@ -213,6 +214,82 @@ func _buy_selected() -> void:
 	GameState._save_game()
 	GameState.status_changed.emit("Куплена машина: %s" % selected.title)
 	_show_notice("Поздравляем! Ты купил %s." % selected.title)
+
+func _show_orders() -> void:
+	var heading := Label.new()
+	heading.text = "Заказы клиентов"
+	heading.add_theme_font_size_override("font_size", 20)
+	content.add_child(heading)
+	for order in ORDERS:
+		var panel := PanelContainer.new()
+		var layout := VBoxContainer.new()
+		panel.add_child(layout)
+		var title := Label.new()
+		title.text = str(order.title)
+		layout.add_child(title)
+		var info := Label.new()
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = "%s\nСрок: %s\nОплата: %s ₽" % [order.description, order.deadline, _money(int(order.reward))]
+		layout.add_child(info)
+		var button := Button.new()
+		if GameState.completed_orders.has(str(order.id)):
+			button.text = "ЗАКАЗ ВЫПОЛНЕН"
+			button.disabled = true
+		else:
+			button.text = "СДАТЬ ЗАКАЗ"
+			button.pressed.connect(_complete_order.bind(order))
+		layout.add_child(button)
+		content.add_child(panel)
+
+func _complete_order(order: Dictionary) -> void:
+	var found := false
+	if str(order.kind) == "car":
+		found = GameState.has_car
+	else:
+		for phone in GameState.owned_phones:
+			if str(phone.get("title", "")).to_lower().contains(str(order.target).to_lower()):
+				found = true
+				break
+	if not found:
+		_show_notice("Условия заказа не выполнены. Сначала купи подходящую технику.")
+		return
+	if GameState.complete_order(str(order.id), int(order.reward)):
+		mail_items.push_front({"from":"Заказы","subject":"Заказ выполнен — оплата получена","body":"Клиент принял заказ «%s». Начислено %s ₽." % [order.title, _money(int(order.reward))]})
+		_save_phone()
+		_show_notice("Заказ выполнен! Получено %s ₽." % _money(int(order.reward)))
+		show_tab("Заказы")
+
+func _show_dismantling() -> void:
+	var heading := Label.new()
+	heading.text = "Домашняя мастерская"
+	heading.add_theme_font_size_override("font_size", 22)
+	content.add_child(heading)
+	var note := Label.new()
+	note.text = "Ты дома. Выбери купленный телефон, чтобы разобрать его и продать пригодные детали. Разборка необратима."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
+	if GameState.owned_phones.is_empty():
+		var empty := Label.new()
+		empty.text = "Телефонов для разборки пока нет. Купи устройство в объявлениях."
+		content.add_child(empty)
+		return
+	for i in range(GameState.owned_phones.size()):
+		var phone: Dictionary = GameState.owned_phones[i]
+		var button := Button.new()
+		button.text = "РАЗОБРАТЬ: %s" % str(phone.get("title", "Телефон"))
+		button.custom_minimum_size.y = 56
+		button.pressed.connect(_dismantle_phone.bind(i))
+		content.add_child(button)
+
+func _dismantle_phone(index: int) -> void:
+	var result := GameState.dismantle_phone(index)
+	if result.is_empty():
+		_show_notice("Не удалось разобрать устройство.")
+		return
+	mail_items.push_front({"from":"Домашняя мастерская","subject":"Разборка завершена","body":"%s разобран. %s. Продажа деталей принесла %s ₽." % [result.model, result.quality, _money(int(result.payout))]})
+	_save_phone()
+	_show_notice("Разборка завершена. Получено %s ₽.\n%s" % [_money(int(result.payout)), result.quality])
+	show_tab("Разборка")
 
 func _show_messages() -> void:
 	var heading := Label.new()
