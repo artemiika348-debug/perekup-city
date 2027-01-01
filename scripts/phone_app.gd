@@ -22,6 +22,7 @@ var mail_items: Array[Dictionary] = [
 
 func _ready() -> void:
 	add_to_group("phone_app")
+	_load_phone()
 	_build_shell()
 	show_tab("Объявления")
 
@@ -237,6 +238,7 @@ func _send_message(seller: String, input: LineEdit) -> void:
 	if message.to_lower().contains("цена") or message.to_lower().contains("скид"):
 		reply = "Небольшой торг возможен. Предложи конкретную сумму."
 	conversations[seller].append({"from": seller, "text": reply})
+	_save_phone()
 	_open_chat(seller)
 
 func _show_mail() -> void:
@@ -309,4 +311,16 @@ func _submit_offer(input: LineEdit) -> void:
 	elif offer_price >= int(asking * 0.8):
 		reply = "Почти договорились. Давай сойдёмся на %s ₽." % _money(int(asking * 0.95))
 	conversations[seller].append({"from": seller, "text": reply})
+	_save_phone()
 	_open_chat(seller)
+
+
+func _save_phone() -> void:
+	var config := ConfigFile.new()
+	config.set_value("phone", "conversations", conversations)
+	config.save("user://phone.cfg")
+
+func _load_phone() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://phone.cfg") == OK:
+		conversations = config.get_value("phone", "conversations", {})
