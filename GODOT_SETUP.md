@@ -9,7 +9,9 @@ This is the Godot migration branch. The previous Unity prototype is preserved on
 
 ## Current prototype
 - Procedurally generated greybox city with roads, buildings and a school.
-- Third-person character movement, camera follow and keyboard controls.
+- Third-person character movement, camera follow, keyboard and basic touch controls.
+- Persistent wallet (25,000 ₽ start), car dealership buy/sell loop, and a simple drivable car.
+- School attendance interaction with a 500 ₽ allowance penalty for skipping.
 - Basic two-finger mobile movement/look input.
 - Intro story from birth through kindergarten and school to ninth grade (age 15).
 
@@ -17,4 +19,4 @@ This is the Godot migration branch. The previous Unity prototype is preserved on
 Install Android export templates from the matching Godot version, Android SDK, and Java 17. In Godot Editor, configure Editor Settings > Export > Android, then add an Android preset in Project > Export. Set package name to `com.perekupcity.game`, orientation to landscape, and export an APK.
 
 ## Honest status
-This is an early playable source prototype, not a finished game. The city is made from primitive greybox geometry. Vehicles, buying/selling cars, NPCs, school attendance gameplay, save/load, polished mobile UI, sound, animations, assets, and a tested Android APK are not implemented yet.
+This is an early playable source prototype, not a finished game. The city is made from primitive greybox geometry. The car and school systems are first-pass greybox mechanics and still need in-editor testing and refinement. NPCs, a wider vehicle catalogue, real car trading, polished mobile UI, sound, animations, production art, and a tested Android APK are not implemented yet.
