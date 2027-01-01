@@ -56,7 +56,7 @@ func _build_shell() -> void:
 	header.add_child(close)
 	var tabs := HBoxContainer.new()
 	outer.add_child(tabs)
-	for tab in ["Объявления", "Сообщения", "Почта"]:
+	for tab in ["Объявления", "Сообщения", "Почта", "Банк"]:
 		var button := Button.new()
 		button.text = tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -90,6 +90,8 @@ func show_tab(tab: String) -> void:
 			_show_messages()
 		"Почта":
 			_show_mail()
+		"Банк":
+			_show_bank()
 
 func _show_listings() -> void:
 	var heading := Label.new()
@@ -324,3 +326,107 @@ func _load_phone() -> void:
 	var config := ConfigFile.new()
 	if config.load("user://phone.cfg") == OK:
 		conversations = config.get_value("phone", "conversations", {})
+
+
+func _show_bank() -> void:
+	var hero := PanelContainer.new()
+	var hero_layout := VBoxContainer.new()
+	hero.add_child(hero_layout)
+	var brand := Label.new()
+	brand.text = "БАНК"
+	brand.add_theme_font_size_override("font_size", 28)
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_layout.add_child(brand)
+	var card_title := Label.new()
+	card_title.text = "МОЙ СЧЁТ  •  DEBIT"
+	card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_layout.add_child(card_title)
+	var balance := Label.new()
+	balance.text = "%s ₽" % _money(GameState.bank_balance)
+	balance.add_theme_font_size_override("font_size", 34)
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_layout.add_child(balance)
+	var account := Label.new()
+	account.text = "Счёт •••• 4821     Владелец: Игрок"
+	account.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_layout.add_child(account)
+	content.add_child(hero)
+
+	var cash_info := Label.new()
+	cash_info.text = "Наличные: %s ₽" % _money(GameState.money)
+	cash_info.add_theme_font_size_override("font_size", 18)
+	content.add_child(cash_info)
+	var amount := LineEdit.new()
+	amount.placeholder_text = "Сумма в рублях"
+	amount.input_type = LineEdit.INPUT_TYPE_NUMBER
+	content.add_child(amount)
+	var buttons := HBoxContainer.new()
+	content.add_child(buttons)
+	var deposit := Button.new()
+	deposit.text = "ПОПОЛНИТЬ"
+	deposit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deposit.pressed.connect(_bank_deposit.bind(amount))
+	buttons.add_child(deposit)
+	var withdraw := Button.new()
+	withdraw.text = "СНЯТЬ"
+	withdraw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	withdraw.pressed.connect(_bank_withdraw.bind(amount))
+	buttons.add_child(withdraw)
+	var transfer_title := Label.new()
+	transfer_title.text = "Перевод игроку"
+	transfer_title.add_theme_font_size_override("font_size", 19)
+	content.add_child(transfer_title)
+	var recipient := LineEdit.new()
+	recipient.placeholder_text = "Имя получателя"
+	content.add_child(recipient)
+	var transfer := Button.new()
+	transfer.text = "ПЕРЕВЕСТИ"
+	transfer.pressed.connect(_bank_transfer.bind(amount, recipient))
+	content.add_child(transfer)
+	var history_title := Label.new()
+	history_title.text = "История операций"
+	history_title.add_theme_font_size_override("font_size", 19)
+	content.add_child(history_title)
+	if GameState.bank_transactions.is_empty():
+		var empty := Label.new()
+		empty.text = "Операций пока нет."
+		content.add_child(empty)
+	else:
+		for transaction in GameState.bank_transactions:
+			var line := Label.new()
+			var value := int(transaction.amount)
+			var sign := "+" if value > 0 else ""
+			line.text = "%s\n%s%s ₽" % [transaction.label, sign, _money(value)]
+			content.add_child(line)
+	var note := Label.new()
+	note.text = "Игровой банк. Операции влияют только на виртуальные деньги персонажа."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
+
+func _bank_deposit(input: LineEdit) -> void:
+	var amount := int(input.text)
+	if GameState.deposit_to_bank(amount):
+		_show_notice("Счёт пополнен на %s ₽." % _money(amount))
+		show_tab("Банк")
+	else:
+		_show_notice("Проверь сумму и количество наличных.")
+
+func _bank_withdraw(input: LineEdit) -> void:
+	var amount := int(input.text)
+	if GameState.withdraw_from_bank(amount):
+		_show_notice("Снято со счёта: %s ₽." % _money(amount))
+		show_tab("Банк")
+	else:
+		_show_notice("Недостаточно денег на счёте или неверная сумма.")
+
+func _bank_transfer(input: LineEdit, recipient: LineEdit) -> void:
+	var amount := int(input.text)
+	var name := recipient.text.strip_edges()
+	if name.is_empty():
+		_show_notice("Укажи имя получателя.")
+		return
+	if GameState.bank_transfer(amount, name):
+		_show_notice("Перевод %s ₽ отправлен: %s." % [_money(amount), name])
+		show_tab("Банк")
+	else:
+		_show_notice("Недостаточно средств или неверная сумма.")
