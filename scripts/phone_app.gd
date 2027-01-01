@@ -9,6 +9,17 @@ const LISTINGS := [
 	{"id": 5, "title": "Renault Logan, 2014", "price": 280000, "mileage": 163000, "condition": "На ходу", "seller": "Олег", "phone": "+7 900 555-66-77", "history": "2 владельца", "faults": "Небольшие вложения в тормоза", "color": "Красный"}
 ]
 
+const PHONE_LISTINGS := [
+	{"id":101,"kind":"phone","title":"iPhone 12, 128 ГБ","price":28500,"mileage":0,"condition":"Экран с царапинами, работает","seller":"Денис","phone":"+7 900 600-10-10","history":"Б/у, один владелец","faults":"Проверить аккумулятор и Face ID","color":"Чёрный"},
+	{"id":102,"kind":"phone","title":"Samsung Galaxy S21","price":22000,"mileage":0,"condition":"Хорошее состояние","seller":"Алина","phone":"+7 900 600-20-20","history":"Коробка и кабель в комплекте","faults":"Есть выгорание экрана","color":"Фиолетовый"},
+	{"id":103,"kind":"phone","title":"Xiaomi Redmi Note 11","price":8500,"mileage":0,"condition":"Не включается","seller":"Роман","phone":"+7 900 600-30-30","history":"После падения","faults":"Возможна неисправность платы","color":"Синий"}
+]
+const ORDERS := [
+	{"id":"ord_phone_01","title":"Найти iPhone 12 или новее","kind":"phone","target":"iPhone","reward":12000,"deadline":"3 игровых дня","description":"Клиент ищет исправный iPhone. Купи подходящий телефон и сдай заказ."},
+	{"id":"ord_phone_02","title":"Найти Samsung Galaxy","kind":"phone","target":"Samsung","reward":8500,"deadline":"2 игровых дня","description":"Нужен Samsung Galaxy в рабочем состоянии."},
+	{"id":"ord_car_01","title":"Подобрать автомобиль","kind":"car","target":"car","reward":25000,"deadline":"4 игровых дня","description":"Клиенту нужен любой автомобиль из объявлений."}
+]
+
 var root: Control
 var content: VBoxContainer
 var search: LineEdit
@@ -56,7 +67,7 @@ func _build_shell() -> void:
 	header.add_child(close)
 	var tabs := HBoxContainer.new()
 	outer.add_child(tabs)
-	for tab in ["Объявления", "Сообщения", "Почта", "Банк"]:
+	for tab in ["Объявления", "Заказы", "Разборка", "Сообщения", "Почта", "Банк"]:
 		var button := Button.new()
 		button.text = tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -86,6 +97,10 @@ func show_tab(tab: String) -> void:
 	match tab:
 		"Объявления":
 			_show_listings()
+		"Заказы":
+			_show_orders()
+		"Разборка":
+			_show_dismantling()
 		"Сообщения":
 			_show_messages()
 		"Почта":
@@ -95,21 +110,21 @@ func show_tab(tab: String) -> void:
 
 func _show_listings() -> void:
 	var heading := Label.new()
-	heading.text = "АвтоМаркет — объявления автомобилей"
+	heading.text = "Маркет — автомобили и телефоны"
 	heading.add_theme_font_size_override("font_size", 19)
 	content.add_child(heading)
 	search = LineEdit.new()
-	search.placeholder_text = "Поиск: марка, модель или продавец"
+	search.placeholder_text = "Поиск: авто, телефон, модель или продавец"
 	search.text_changed.connect(_filter_listings)
 	content.add_child(search)
 	var hint := Label.new()
 	hint.text = "Нажми на объявление, чтобы посмотреть детали и написать продавцу."
 	content.add_child(hint)
-	_render_listing_rows(LISTINGS)
+	_render_listing_rows(LISTINGS + PHONE_LISTINGS)
 
 func _filter_listings(query: String) -> void:
 	var filtered: Array[Dictionary] = []
-	for listing in LISTINGS:
+	for listing in LISTINGS + PHONE_LISTINGS:
 		var haystack := (str(listing.title) + " " + str(listing.seller) + " " + str(listing.condition)).to_lower()
 		if query.strip_edges().is_empty() or haystack.contains(query.to_lower()):
 			filtered.append(listing)
@@ -190,6 +205,83 @@ func _buy_selected() -> void:
 	GameState._save_game()
 	GameState.status_changed.emit("Куплена машина: %s" % selected.title)
 	_show_notice("Поздравляем! Ты купил %s. Теперь найди покупателя и продай дороже." % selected.title)
+
+func _show_orders() -> void:
+	var heading := Label.new()
+	heading.text = "Заказы клиентов — выполни условия и получи оплату"
+	heading.add_theme_font_size_override("font_size", 20)
+	content.add_child(heading)
+	for order in ORDERS:
+		var panel := PanelContainer.new()
+		var layout := VBoxContainer.new()
+		panel.add_child(layout)
+		var title := Label.new()
+		title.text = str(order.title)
+		title.add_theme_font_size_override("font_size", 18)
+		layout.add_child(title)
+		var info := Label.new()
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = "%s\nСрок: %s\nОплата: %s ₽" % [order.description, order.deadline, _money(int(order.reward))]
+		layout.add_child(info)
+		var button := Button.new()
+		if GameState.completed_orders.has(str(order.id)):
+			button.text = "ЗАКАЗ ВЫПОЛНЕН"
+			button.disabled = true
+		else:
+			button.text = "СДАТЬ ЗАКАЗ"
+			button.pressed.connect(_complete_order.bind(order))
+		layout.add_child(button)
+		content.add_child(panel)
+
+func _complete_order(order: Dictionary) -> void:
+	var found := false
+	if str(order.kind) == "car":
+		found = GameState.has_car
+	else:
+		for phone in GameState.owned_phones:
+			if str(phone.get("title", "")).to_lower().contains(str(order.target).to_lower()):
+				found = true
+				break
+	if not found:
+		_show_notice("Условия заказа не выполнены. Сначала купи подходящую технику.")
+		return
+	if GameState.complete_order(str(order.id), int(order.reward)):
+		mail_items.push_front({"from":"Заказы","subject":"Заказ выполнен — оплата получена","body":"Клиент принял заказ «%s». Начислено %s ₽." % [order.title, _money(int(order.reward))]})
+		_save_phone()
+		_show_notice("Заказ выполнен! Получено %s ₽." % _money(int(order.reward)))
+		show_tab("Заказы")
+
+func _show_dismantling() -> void:
+	var heading := Label.new()
+	heading.text = "Домашняя мастерская"
+	heading.add_theme_font_size_override("font_size", 22)
+	content.add_child(heading)
+	var note := Label.new()
+	note.text = "Ты дома. Выбери купленный телефон, чтобы разобрать его и продать пригодные детали. Разборка необратима."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
+	if GameState.owned_phones.is_empty():
+		var empty := Label.new()
+		empty.text = "Телефонов для разборки пока нет. Купи устройство в объявлениях."
+		content.add_child(empty)
+		return
+	for i in range(GameState.owned_phones.size()):
+		var phone: Dictionary = GameState.owned_phones[i]
+		var button := Button.new()
+		button.text = "РАЗОБРАТЬ: %s" % str(phone.get("title", "Телефон"))
+		button.custom_minimum_size.y = 56
+		button.pressed.connect(_dismantle_phone.bind(i))
+		content.add_child(button)
+
+func _dismantle_phone(index: int) -> void:
+	var result := GameState.dismantle_phone(index)
+	if result.is_empty():
+		_show_notice("Не удалось разобрать устройство.")
+		return
+	mail_items.push_front({"from":"Домашняя мастерская","subject":"Разборка завершена","body":"%s разобран. %s. Продажа деталей принесла %s ₽." % [result.model, result.quality, _money(int(result.payout))]})
+	_save_phone()
+	_show_notice("Разборка завершена. Получено %s ₽.\n%s" % [_money(int(result.payout)), result.quality])
+	show_tab("Разборка")
 
 func _show_messages() -> void:
 	var heading := Label.new()
