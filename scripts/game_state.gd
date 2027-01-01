@@ -108,11 +108,13 @@ func advance_phone_repair(index: int) -> Dictionary:
 		return {"ok": false, "message": "Телефон не найден."}
 	var phone: Dictionary = owned_phones[index]
 	var steps: Array[Dictionary] = [
-		{"label":"Диагностика и проверка мультиметром","part":"","condition":5},
-		{"label":"Снять заднюю крышку и отключить аккумулятор","part":"tool_kit","condition":5},
-		{"label":"Заменить неисправную деталь","part":"phone_part","condition":25},
-		{"label":"Очистить контакты и проверить шлейфы","part":"cleaner","condition":10},
-		{"label":"Собрать корпус и протестировать телефон","part":"","condition":15}
+		{"label":"Внешний осмотр и диагностика симптомов","part":"","condition":5},
+		{"label":"Прогреть корпус, открыть крышку медиатором и отключить батарею","part":"tool_kit","condition":5},
+		{"label":"Проверить шлейфы, разъёмы и плату под увеличением","part":"","condition":5},
+		{"label":"Заменить экран, аккумулятор или разъём зарядки","part":"phone_part","condition":25},
+		{"label":"Очистить контакты от пыли и окисления","part":"cleaner","condition":10},
+		{"label":"Нанести клей, установить уплотнитель и собрать корпус","part":"adhesive","condition":10},
+		{"label":"Проверить зарядку, звук, камеры, сенсор и сеть","part":"","condition":15}
 	]
 	var step := int(phone.get("repair_step", 0))
 	if step >= steps.size():
@@ -130,11 +132,13 @@ func advance_phone_repair(index: int) -> Dictionary:
 
 func advance_car_repair(step: int) -> Dictionary:
 	var tasks: Array[Dictionary] = [
-		{"label":"Диагностика двигателя и сканер ошибок","part":"","condition":5},
-		{"label":"Замена масла и фильтра","part":"oil_filter","condition":10},
-		{"label":"Ремонт тормозов и прокачка системы","part":"brake_kit","condition":15},
-		{"label":"Проверка подвески и замена изношенных деталей","part":"suspension_kit","condition":15},
-		{"label":"Финальный запуск и тест-драйв","part":"","condition":10}
+		{"label":"Осмотр, диагностика двигателя и чтение ошибок сканером","part":"","condition":5},
+		{"label":"Замена масла, масляного и воздушного фильтров","part":"oil_filter","condition":10},
+		{"label":"Проверка аккумулятора, генератора и проводки","part":"car_electrics","condition":10},
+		{"label":"Замена колодок и прокачка тормозной системы","part":"brake_kit","condition":15},
+		{"label":"Осмотр подвески и замена изношенных деталей","part":"suspension_kit","condition":15},
+		{"label":"Проверка охлаждения, ремней и утечек","part":"cooling_kit","condition":10},
+		{"label":"Финальный запуск, проверка и тест-драйв","part":"","condition":10}
 	]
 	if step != car_repair_step or step >= tasks.size():
 		return {"ok": false, "message": "Этот этап уже пройден или недоступен."}
