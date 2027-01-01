@@ -1,11 +1,13 @@
 extends StaticBody3D
 class_name Dealership
 
-var player_ref: PlayerController
-
 func interact(_player: PlayerController) -> void:
 	if GameState.has_car:
-		GameState.sell_car()
+		if is_instance_valid(GameState.vehicle_node):
+			GameState.sell_car()
+		else:
+			_spawn_car()
+			GameState.status_changed.emit("Твоя машина снова появилась у автосалона. Подойди и нажми E.")
 		return
 	if GameState.buy_first_car():
 		_spawn_car()
