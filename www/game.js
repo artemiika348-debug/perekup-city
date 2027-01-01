@@ -30,7 +30,7 @@ function spend(n){if(state.energy<n){alert("Не хватает энергии. 
 function buy(i){const c=market[i];if(!c)return;if(!spend(1))return;if(state.money<c.price){alert("Не хватает денег.");state.energy++;return}state.money-=c.price;state.cars.push(c);market.splice(i,1);render()}
 function check(i){if(!spend(1))return;market[i].known=true;state.rep++;render()}
 function repair(id){const c=state.cars.find(x=>x.id===id),cost=Math.round(c.value*.18);if(!spend(2))return;if(state.money<cost){state.energy+=2;alert("Не хватает денег на ремонт.");return}state.money-=cost;c.repaired=true;c.defect=false;c.value=Math.round(c.value*1.12);c.condition=Math.min(100,c.condition+25);render()}
-function sell(id){const i=state.cars.findIndex(x=>x.id===id),c=state.cars[i];if(!c)return;const payout=Math.round(c.value*(c.defect&&!c.repaired?.62:1)*(0.85+state.rep*.01));state.money+=payout;state.rep++;state.cars.splice(i,1);render()}
+function sell(id){const i=state.cars.findIndex(x=>x.id===id),c=state.cars[i];if(!c)return;const payout=Math.round(c.value*(c.defect && !c.repaired ? 0.62 : 1)*(0.85+state.rep*.01));state.money+=payout;state.rep++;state.cars.splice(i,1);render()}
 function endDay(){state.day++;state.energy=10;const events=["Спокойный день","Спрос на бюджетные авто вырос","Покупатели стали придирчивее","На рынке скидки","Удачный день для продаж"];state.event=events[rand(0,events.length-1)];state.money-=1500;if(state.money<0)state.money=0;refresh();render()}
 $("endDay").onclick=endDay;$("newGame").onclick=()=>{if(confirm("Начать новую игру? Текущий прогресс будет удалён.")){state=stateDefault();refresh();render()}};
 refresh();render();
