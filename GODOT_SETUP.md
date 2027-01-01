@@ -12,7 +12,7 @@ This is the Godot migration branch. The previous Unity prototype is preserved on
 - Third-person character movement, camera follow, keyboard and basic touch controls.
 - Persistent wallet (25,000 ₽ start), car dealership buy/sell loop, and a simple drivable car.
 - School attendance interaction with a 500 ₽ allowance penalty for skipping.
-- Basic two-finger mobile movement/look input.
+- Two-finger mobile movement/look input plus an on-screen action/exit button.
 - Intro story from birth through kindergarten and school to ninth grade (age 15).
 
 ## Android
