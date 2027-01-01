@@ -112,7 +112,7 @@ func _filter_listings(query: String) -> void:
 			filtered.append(listing)
 	_render_listing_rows(filtered)
 
-func _render_listing_rows(items: Array[Dictionary]) -> void:
+func _render_listing_rows(items: Array) -> void:
 	for child in content.get_children():
 		if child != search and child != null:
 			if child is Label and (child.text.begins_with("АвтоМаркет") or child.text.begins_with("Нажми")):
@@ -149,6 +149,10 @@ func _open_listing(listing: Dictionary) -> void:
 	message.text = "НАПИСАТЬ ПРОДАВЦУ"
 	message.pressed.connect(_open_chat.bind(str(listing.seller)))
 	content.add_child(message)
+	var offer := Button.new()
+	offer.text = "ТОРГОВАТЬСЯ / ПРЕДЛОЖИТЬ ЦЕНУ"
+	offer.pressed.connect(_show_offer_input)
+	content.add_child(offer)
 	var buy := Button.new()
 	buy.text = "КУПИТЬ ЗА %s ₽" % _money(int(listing.price))
 	buy.pressed.connect(_buy_selected)
@@ -278,3 +282,31 @@ func _money(value: int) -> String:
 		result = " " + raw.substr(raw.length() - 3) + result
 		raw = raw.substr(0, raw.length() - 3)
 	return raw + result
+
+
+func _show_offer_input() -> void:
+	var input := LineEdit.new()
+	input.placeholder_text = "Твоя цена в рублях"
+	content.add_child(input)
+	var submit := Button.new()
+	submit.text = "ОТПРАВИТЬ ПРЕДЛОЖЕНИЕ"
+	submit.pressed.connect(_submit_offer.bind(input))
+	content.add_child(submit)
+
+func _submit_offer(input: LineEdit) -> void:
+	var offer_price := int(input.text)
+	if offer_price <= 0:
+		_show_notice("Введи корректную сумму.")
+		return
+	var seller := str(selected.seller)
+	if not conversations.has(seller):
+		conversations[seller] = []
+	conversations[seller].append({"from": "Ты", "text": "Предлагаю %s ₽ за автомобиль." % _money(offer_price)})
+	var asking := int(selected.price)
+	var reply := "Спасибо, но это слишком мало. Могу немного уступить."
+	if offer_price >= int(asking * 0.9):
+		reply = "Договорились! Готов продать за %s ₽. Можем встретиться." % _money(offer_price)
+	elif offer_price >= int(asking * 0.8):
+		reply = "Почти договорились. Давай сойдёмся на %s ₽." % _money(int(asking * 0.95))
+	conversations[seller].append({"from": seller, "text": reply})
+	_open_chat(seller)
