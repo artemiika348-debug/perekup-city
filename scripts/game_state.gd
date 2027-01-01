@@ -9,6 +9,8 @@ const CAR_PRICE := 18000
 const CAR_SELL_PRICE := 22500
 
 var money: int = STARTING_MONEY
+var bank_balance: int = 0
+var bank_transactions: Array[Dictionary] = []
 var has_car := false
 var school_day := 1
 var attended_today := false
@@ -17,6 +19,39 @@ var vehicle_node: Node3D
 
 func _ready() -> void:
 	_load_game()
+
+func deposit_to_bank(amount: int) -> bool:
+	if amount <= 0 or amount > money:
+		return false
+	money -= amount
+	bank_balance += amount
+	_record_bank_transaction("Пополнение", amount)
+	money_changed.emit(money)
+	_save_game()
+	return true
+
+func withdraw_from_bank(amount: int) -> bool:
+	if amount <= 0 or amount > bank_balance:
+		return false
+	bank_balance -= amount
+	money += amount
+	_record_bank_transaction("Снятие", amount)
+	money_changed.emit(money)
+	_save_game()
+	return true
+
+func bank_transfer(amount: int, recipient: String) -> bool:
+	if amount <= 0 or amount > bank_balance:
+		return false
+	bank_balance -= amount
+	_record_bank_transaction("Перевод: " + recipient, -amount)
+	_save_game()
+	return true
+
+func _record_bank_transaction(label: String, amount: int) -> void:
+	bank_transactions.push_front({"label": label, "amount": amount, "date": "Сегодня"})
+	while bank_transactions.size() > 30:
+		bank_transactions.pop_back()
 
 func can_afford(amount: int) -> bool:
 	return money >= amount
@@ -69,6 +104,8 @@ func finish_school_day(attended: bool) -> void:
 func _save_game() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "money", money)
+	config.set_value("bank", "balance", bank_balance)
+	config.set_value("bank", "transactions", bank_transactions)
 	config.set_value("player", "has_car", has_car)
 	config.set_value("school", "day", school_day)
 	config.set_value("school", "skipped_days", skipped_days)
@@ -79,6 +116,8 @@ func _load_game() -> void:
 	if config.load("user://savegame.cfg") != OK:
 		return
 	money = int(config.get_value("player", "money", STARTING_MONEY))
+	bank_balance = int(config.get_value("bank", "balance", 0))
+	bank_transactions = config.get_value("bank", "transactions", [])
 	has_car = bool(config.get_value("player", "has_car", false))
 	school_day = int(config.get_value("school", "day", 1))
 	skipped_days = int(config.get_value("school", "skipped_days", 0))
