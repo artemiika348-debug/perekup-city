@@ -14,6 +14,28 @@ const PHONE_LISTINGS := [
 	{"id":102,"kind":"phone","title":"Samsung Galaxy S21","price":22000,"mileage":0,"condition":"Хорошее состояние","seller":"Алина","phone":"+7 900 600-20-20","history":"Коробка и кабель в комплекте","faults":"Есть выгорание экрана","color":"Фиолетовый"},
 	{"id":103,"kind":"phone","title":"Xiaomi Redmi Note 11","price":8500,"mileage":0,"condition":"Не включается","seller":"Роман","phone":"+7 900 600-30-30","history":"После падения","faults":"Возможна неисправность платы","color":"Синий"}
 ]
+const PARTS := [
+	{"id":"phone_part","title":"Экран / аккумулятор / разъём (набор)","price":3200,"category":"Телефоны"},
+	{"id":"tool_kit","title":"Набор отвёрток и медиаторов","price":1800,"category":"Инструменты"},
+	{"id":"cleaner","title":"Изопропиловый очиститель и щётки","price":650,"category":"Расходники"},
+	{"id":"oil_filter","title":"Масло и фильтр двигателя","price":4200,"category":"Авто"},
+	{"id":"brake_kit","title":"Комплект тормозных колодок и жидкости","price":5600,"category":"Авто"},
+	{"id":"suspension_kit","title":"Комплект деталей подвески","price":8900,"category":"Авто"}
+]
+const REPAIR_TASKS := [
+	"Диагностика и проверка мультиметром",
+	"Снять заднюю крышку и отключить аккумулятор",
+	"Заменить неисправную деталь",
+	"Очистить контакты и проверить шлейфы",
+	"Собрать корпус и протестировать телефон"
+]
+const CAR_TASKS := [
+	"Диагностика двигателя и сканер ошибок",
+	"Замена масла и фильтра",
+	"Ремонт тормозов и прокачка системы",
+	"Проверка подвески и замена изношенных деталей",
+	"Финальный запуск и тест-драйв"
+]
 const ORDERS := [
 	{"id":"ord_phone_01","title":"Найти iPhone 12 или новее","kind":"phone","target":"iPhone","reward":12000,"deadline":"3 игровых дня","description":"Клиент ищет исправный iPhone. Купи подходящий телефон и сдай заказ."},
 	{"id":"ord_phone_02","title":"Найти Samsung Galaxy","kind":"phone","target":"Samsung","reward":8500,"deadline":"2 игровых дня","description":"Нужен Samsung Galaxy в рабочем состоянии."},
@@ -68,7 +90,7 @@ func _build_shell() -> void:
 	header.add_child(close)
 	var tabs := HBoxContainer.new()
 	outer.add_child(tabs)
-	for tab in ["Объявления", "Заказы", "Разборка", "Сообщения", "Почта", "Банк"]:
+	for tab in ["Объявления", "Заказы", "OZON", "Wildberries", "Мастерская", "Гараж", "Разборка", "Сообщения", "Почта", "Банк"]:
 		var button := Button.new()
 		button.text = tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,6 +124,14 @@ func show_tab(tab: String) -> void:
 			_show_orders()
 		"Разборка":
 			_show_dismantling()
+		"OZON":
+			_show_parts_shop("OZON")
+		"Wildberries":
+			_show_parts_shop("Wildberries")
+		"Мастерская":
+			_show_phone_workbench()
+		"Гараж":
+			_show_car_garage()
 		"Сообщения":
 			_show_messages()
 		"Почта":
@@ -215,6 +245,125 @@ func _buy_selected() -> void:
 	GameState._save_game()
 	GameState.status_changed.emit("Куплена машина: %s" % selected.title)
 	_show_notice("Поздравляем! Ты купил %s." % selected.title)
+
+func open_workshop(kind: String) -> void:
+	root.visible = true
+	show_tab("Гараж" if kind == "car" else "Мастерская")
+
+func _show_parts_shop(shop: String) -> void:
+	var heading := Label.new()
+	heading.text = shop + " — магазин запчастей"
+	heading.add_theme_font_size_override("font_size", 22)
+	content.add_child(heading)
+	var note := Label.new()
+	note.text = "Игровой магазин. Выбери деталь, оплати заказ — она сразу появится в инвентаре мастерской."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
+	for part in PARTS:
+		var row := PanelContainer.new()
+		var layout := VBoxContainer.new()
+		row.add_child(layout)
+		var title := Label.new()
+		title.text = str(part.title) + " • " + str(part.category)
+		layout.add_child(title)
+		var buy := Button.new()
+		buy.text = "ЗАКАЗАТЬ ЗА %s ₽" % _money(int(part.price))
+		buy.pressed.connect(_buy_part.bind(part))
+		layout.add_child(buy)
+		content.add_child(row)
+	var stock := Label.new()
+	stock.text = "На складе: " + str(GameState.parts_inventory)
+	stock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(stock)
+
+func _buy_part(part: Dictionary) -> void:
+	if GameState.buy_part(str(part.id), int(part.price)):
+		mail_items.push_front({"from":"Доставка " + current_tab,"subject":"Заказ запчасти доставлен","body":"Заказ «%s» оплачен и доставлен в мастерскую. Деталь добавлена в инвентарь." % part.title})
+		_save_phone()
+		_show_notice("Заказ оплачен. Деталь уже в инвентаре.")
+		show_tab(current_tab)
+	else:
+		_show_notice("Не хватает денег или неверное количество.")
+
+func _show_phone_workbench() -> void:
+	var heading := Label.new()
+	heading.text = "Рабочий стол — ремонт телефонов"
+	heading.add_theme_font_size_override("font_size", 22)
+	content.add_child(heading)
+	var note := Label.new()
+	note.text = "Принеси телефон домой, положи на рабочий стол и выполняй этапы по порядку. Для некоторых этапов нужны инструменты и запчасти."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
+	if GameState.owned_phones.is_empty():
+		var empty := Label.new()
+		empty.text = "Нет телефонов. Купи устройство в объявлениях."
+		content.add_child(empty)
+		return
+	for i in range(GameState.owned_phones.size()):
+		var phone: Dictionary = GameState.owned_phones[i]
+		var step := int(phone.get("repair_step", 0))
+		var done := bool(phone.get("repair_done", false))
+		var panel := PanelContainer.new()
+		var layout := VBoxContainer.new()
+		panel.add_child(layout)
+		var title := Label.new()
+		title.text = str(phone.get("title", "Телефон")) + (" — ИСПРАВЕН" if done else " — требуется ремонт")
+		layout.add_child(title)
+		var progress := Label.new()
+		progress.text = "Прогресс: %d / %d • Состояние: %d%%" % [step, REPAIR_TASKS.size(), int(phone.get("condition_score", 35))]
+		layout.add_child(progress)
+		if not done:
+			var task := Label.new()
+			task.text = "Следующая операция: " + REPAIR_TASKS[step]
+			task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			layout.add_child(task)
+			var repair := Button.new()
+			repair.text = "ВЫПОЛНИТЬ ОПЕРАЦИЮ"
+			repair.pressed.connect(_repair_phone_step.bind(i))
+			layout.add_child(repair)
+		content.add_child(panel)
+
+func _repair_phone_step(index: int) -> void:
+	var result := GameState.advance_phone_repair(index)
+	_show_notice(str(result.get("message", "Ошибка ремонта.")) + ("\nГотово! Телефон восстановлен." if bool(result.get("done", false)) else ""))
+	if bool(result.get("ok", false)):
+		if bool(result.get("done", false)):
+			mail_items.push_front({"from":"Мастерская","subject":"Телефон успешно отремонтирован","body":"Ремонт завершён. Устройство готово к продаже или дальнейшему использованию."})
+			_save_phone()
+		show_tab("Мастерская")
+
+func _show_car_garage() -> void:
+	var heading := Label.new()
+	heading.text = "Гараж / сарай — ремонт автомобиля"
+	heading.add_theme_font_size_override("font_size", 22)
+	content.add_child(heading)
+	if not GameState.has_car:
+		var empty := Label.new()
+		empty.text = "У тебя пока нет автомобиля для ремонта."
+		content.add_child(empty)
+		return
+	var score := Label.new()
+	score.text = "Текущее техническое состояние: %d%%" % GameState.car_condition
+	content.add_child(score)
+	for i in range(CAR_TASKS.size()):
+		var button := Button.new()
+		if i < GameState.car_repair_step:
+			button.text = "✓ " + CAR_TASKS[i]
+			button.disabled = true
+		elif i == GameState.car_repair_step:
+			button.text = "ВЫПОЛНИТЬ: " + CAR_TASKS[i]
+			button.pressed.connect(_repair_car_step.bind(i))
+		else:
+			button.text = "ЗАКРЫТО: " + CAR_TASKS[i]
+			button.disabled = true
+		button.custom_minimum_size.y = 48
+		content.add_child(button)
+
+func _repair_car_step(step: int) -> void:
+	var result := GameState.advance_car_repair(step)
+	_show_notice(str(result.get("message", "Ошибка ремонта.")) + "\nСостояние: %d%%" % int(result.get("score", GameState.car_condition)))
+	if bool(result.get("ok", false)):
+		show_tab("Гараж")
 
 func _show_orders() -> void:
 	var heading := Label.new()
