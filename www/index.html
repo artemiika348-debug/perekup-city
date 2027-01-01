@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Перекуп: большой город</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header><div><p class="eyebrow">АВТОБИЗНЕС · OFFLINE</p><h1>Перекуп: большой город</h1></div><button id="newGame" class="ghost">Новая игра</button></header>
+    <section class="stats" aria-live="polite">
+      <div><small>День</small><strong id="day">1</strong></div>
+      <div><small>Деньги</small><strong id="money">₽ 25 000</strong></div>
+      <div><small>Энергия</small><strong id="energy">10/10</strong></div>
+      <div><small>Репутация</small><strong id="rep">0</strong></div>
+    </section>
+    <section class="panel"><div class="section-head"><h2>Город</h2><span id="event" class="muted">Спокойный день</span></div><div id="districts" class="districts"></div></section>
+    <section class="panel"><div class="section-head"><h2>Рынок</h2><span class="muted">Выбери машину</span></div><div id="market"></div></section>
+    <section class="panel"><div class="section-head"><h2>Твой гараж</h2><button id="endDay" class="primary">Закончить день</button></div><div id="garage" class="empty">Пока пусто. Купи первую машину на рынке.</div></section>
+    <p class="foot">Прогресс сохраняется автоматически на устройстве.</p>
+  </main>
+  <dialog id="deal"><form method="dialog"><button class="close" aria-label="Закрыть">×</button><div id="dealBody"></div></form></dialog>
+  <script src="game.js"></script>
+</body>
+</html>
