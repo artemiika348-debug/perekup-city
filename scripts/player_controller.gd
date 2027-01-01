@@ -71,6 +71,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_interact()
 
 func _physics_process(delta: float) -> void:
+	var phone := get_tree().get_first_node_in_group("phone_app")
+	if phone != null and phone.root.visible:
+		velocity = Vector3.ZERO
+		return
 	var input_vector := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
