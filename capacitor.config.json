@@ -1,0 +1,6 @@
+{
+  "appId": "ru.perekup.city",
+  "appName": "Перекуп: большой город",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
