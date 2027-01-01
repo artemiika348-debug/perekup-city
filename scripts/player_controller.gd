@@ -14,7 +14,7 @@ var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var look_delta := Vector2.ZERO
 var camera_yaw := 0.0
-var camera_pitch := -0.22
+var camera_pitch := -0.48
 var joystick_radius := 92.0
 
 func _ready() -> void:
@@ -31,9 +31,9 @@ func _ready() -> void:
 	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.0, 5.4)
+	camera.position = Vector3(0, 0.85, 4.2)
 	camera.current = true
-	camera.fov = 72.0
+	camera.fov = 75.0
 	camera_pivot.add_child(camera)
 	camera_pivot.rotation.x = camera_pitch
 
