@@ -18,6 +18,13 @@ func _ready() -> void:
 	GameState.status_changed.connect(_show_status)
 	_update_money(GameState.money)
 	_show_status("Подойди к автосалону или школе. Наведи камеру и нажми E.")
+	var action_button := Button.new()
+	action_button.text = "ДЕЙСТВИЕ / ВЫЙТИ"
+	action_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	action_button.position = Vector2(-250, -105)
+	action_button.custom_minimum_size = Vector2(220, 65)
+	action_button.pressed.connect(_on_action_pressed)
+	add_child(action_button)
 
 func _update_money(amount: int) -> void:
 	money_label.text = "Деньги: %s ₽   |   Цель: 180 000 000 ₽" % _format_money(amount)
@@ -32,3 +39,13 @@ func _format_money(value: int) -> String:
 		result = " " + raw.substr(raw.length() - 3) + result
 		raw = raw.substr(0, raw.length() - 3)
 	return raw + result
+
+
+func _on_action_pressed() -> void:
+	if is_instance_valid(GameState.vehicle_node) and GameState.vehicle_node.has_method("mobile_exit"):
+		if GameState.vehicle_node.has_method("is_driven") and GameState.vehicle_node.is_driven():
+			GameState.vehicle_node.mobile_exit()
+			return
+	var player := get_tree().get_first_node_in_group("player") as PlayerController
+	if player != null:
+		player._try_interact()
