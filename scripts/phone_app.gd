@@ -196,10 +196,11 @@ func _open_listing(listing: Dictionary) -> void:
 	content.add_child(title)
 	var details := Label.new()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.text = "Цена: %s ₽\nПробег: %s км\nСостояние: %s\nЦвет: %s\nПродавец: %s (%s)\nИстория: %s\nЧто проверить: %s" % [_money(int(listing.price)), _money(int(listing.mileage)), listing.condition, listing.color, listing.seller, listing.phone, listing.history, listing.faults]
+	var is_phone := str(listing.get("kind", "car")) == "phone"
+	details.text = "Цена: %s ₽\n%s\nСостояние: %s\nЦвет: %s\nПродавец: %s (%s)\nИстория: %s\nЧто проверить: %s" % [_money(int(listing.price)), "Категория: смартфон" if is_phone else "Пробег: %s км" % _money(int(listing.mileage)), listing.condition, listing.color, listing.seller, listing.phone, listing.history, listing.faults]
 	content.add_child(details)
 	var check := Button.new()
-	check.text = "ПРОВЕРИТЬ АВТОМОБИЛЬ"
+	check.text = "ПРОВЕРИТЬ ТЕЛЕФОН" if str(listing.get("kind", "car")) == "phone" else "ПРОВЕРИТЬ АВТОМОБИЛЬ"
 	check.pressed.connect(_show_check_report)
 	content.add_child(check)
 	var message := Button.new()
@@ -221,8 +222,8 @@ func _open_listing(listing: Dictionary) -> void:
 
 func _show_check_report() -> void:
 	var report := AcceptDialog.new()
-	report.title = "Отчёт проверки автомобиля"
-	report.dialog_text = "Игровая проверка: %s\nИстория: %s\nОбнаруженные риски: %s\n\nЭто внутриигровая информация, а не реальная проверка по базам ГИБДД." % [selected.title, selected.history, selected.faults]
+	report.title = "Отчёт проверки устройства"
+	report.dialog_text = "Игровая проверка: %s\nИстория: %s\nОбнаруженные риски: %s\n\nЭто внутриигровая информация, а не реальная техническая или юридическая проверка." % [selected.title, selected.history, selected.faults]
 	add_child(report)
 	report.popup_centered()
 
