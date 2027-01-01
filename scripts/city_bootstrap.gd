@@ -83,6 +83,7 @@ func _create_world() -> void:
 	_make_box("Школа", Vector3(25, 4, 25), Vector3(18, 8, 14), Color(0.78, 0.72, 0.55))
 	_make_box("Вывеска школы", Vector3(25, 8.5, 17.8), Vector3(10, 1.2, 0.25), Color(0.1, 0.2, 0.45), false)
 	_create_street_furniture()
+	_create_city_props()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var body := StaticBody3D.new() if solid else Node3D.new()
@@ -320,3 +321,49 @@ func _create_tree(pos: Vector3) -> void:
 	leaves.roughness = 0.9
 	crown.material_override = leaves
 	add_child(crown)
+
+func _create_city_props() -> void:
+	var white := _simple_material(Color(0.88, 0.88, 0.82))
+	var yellow := _simple_material(Color(0.95, 0.72, 0.12))
+	var dark := _simple_material(Color(0.12, 0.14, 0.16))
+	var wood := _simple_material(Color(0.32, 0.19, 0.10))
+	for i in range(7):
+		var z := -30.0 + i * 1.0
+		_make_decor_box(Vector3(0, 0.11, z), Vector3(7.5, 0.035, 0.42), white)
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var z := -38.0 + i * 5.5
+			_make_decor_box(Vector3(side * 10.4, 0.1, z), Vector3(0.12, 0.03, 3.8), yellow)
+	for z in range(-65, 66, 22):
+		_make_bench(Vector3( side_sign(z) * 10.8, 0, float(z)))
+	for z in [-42.0, -18.0, 18.0, 42.0]:
+		_make_decor_box(Vector3(11.0, 0.65, z), Vector3(0.7, 1.3, 0.7), dark)
+		_make_decor_box(Vector3(11.0, 1.34, z), Vector3(0.72, 0.08, 0.72), yellow)
+	for x in [-42.0, -21.0, 21.0, 42.0]:
+		_make_decor_box(Vector3(x, 0.08, 11.0), Vector3(3.0, 0.03, 0.12), white)
+
+func side_sign(value: int) -> float:
+	return -1.0 if value % 2 == 0 else 1.0
+
+func _simple_material(tint: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.85
+	return mat
+
+func _make_decor_box(pos: Vector3, size: Vector3, mat: Material) -> void:
+	var item := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = size
+	item.mesh = shape
+	item.material_override = mat
+	item.position = pos
+	add_child(item)
+
+func _make_bench(pos: Vector3) -> void:
+	var wood := _simple_material(Color(0.34, 0.20, 0.11))
+	var metal := _simple_material(Color(0.10, 0.12, 0.14))
+	_make_decor_box(pos + Vector3(0, 0.55, 0), Vector3(1.8, 0.12, 0.55), wood)
+	_make_decor_box(pos + Vector3(0, 0.95, 0.23), Vector3(1.8, 0.65, 0.12), wood)
+	for x in [-0.7, 0.7]:
+		_make_decor_box(pos + Vector3(x, 0.28, 0), Vector3(0.12, 0.55, 0.48), metal)
