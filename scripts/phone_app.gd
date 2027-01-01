@@ -358,7 +358,7 @@ func _show_bank() -> void:
 	content.add_child(cash_info)
 	var amount := LineEdit.new()
 	amount.placeholder_text = "Сумма в рублях"
-	amount.input_type = LineEdit.INPUT_TYPE_NUMBER
+	amount.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	content.add_child(amount)
 	var buttons := HBoxContainer.new()
 	content.add_child(buttons)
