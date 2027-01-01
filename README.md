@@ -19,7 +19,7 @@ cd android
 APK появится в `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## GitHub Actions
-Workflow **Android APK** запускается при push в main/master или вручную через Actions. Он запускает тесты, собирает debug APK и сохраняет его как artifact. При публикации GitHub Release APK прикладывается к релизу.
+Workflow **Android APK** запускается при push в ветку `godot-4-prototype` или вручную через Actions. Он проверяет JavaScript, запускает тесты, собирает Android-приложение через Capacitor и сохраняет debug APK как artifact.
 
 Для установки на телефон достаточно debug APK. Для публикации в Google Play понадобится отдельная release-сборка и безопасное хранение keystore в GitHub Secrets. Секреты репозитория не создаются автоматически этим workflow.
 
