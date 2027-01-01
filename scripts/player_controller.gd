@@ -102,3 +102,23 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.1
 	move_and_slide()
+
+
+func _try_interact() -> void:
+	if camera_pivot == null:
+		return
+	var camera := camera_pivot.get_child(0) as Camera3D
+	if camera == null:
+		return
+	var origin := camera.global_position
+	var target := origin + (-camera.global_transform.basis.z * 5.0)
+	var query := PhysicsRayQueryParameters3D.create(origin, target)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var collider := hit.get("collider") as Node
+	if collider != null and collider.has_method("interact"):
+		collider.interact(self)
+	elif collider != null and collider.get_parent() != null and collider.get_parent().has_method("interact"):
+		collider.get_parent().interact(self)
