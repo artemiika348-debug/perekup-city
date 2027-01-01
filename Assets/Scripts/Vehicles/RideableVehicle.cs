@@ -11,10 +11,10 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
     [SerializeField] private float maxSpeedKph = 120f;
     [SerializeField] private float steeringAngle = 28f;
     [SerializeField] private float brakeTorque = 2500f;
-    [SerializeField] private WheelCollider[] driveWheels;
-    [SerializeField] private WheelCollider[] steerWheels;
-    [SerializeField] private WheelCollider[] allWheels;
-    [SerializeField] private Transform[] wheelMeshes;
+    [SerializeField] private WheelCollider[] driveWheels = System.Array.Empty<WheelCollider>();
+    [SerializeField] private WheelCollider[] steerWheels = System.Array.Empty<WheelCollider>();
+    [SerializeField] private WheelCollider[] allWheels = System.Array.Empty<WheelCollider>();
+    [SerializeField] private Transform[] wheelMeshes = System.Array.Empty<Transform>();
     [SerializeField] private Animator vehicleAnimator;
     [SerializeField] private bool hasSandBounceMode;
 
@@ -32,7 +32,7 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
     public string InteractionPrompt => isOccupied ? "Выйти из транспорта" : "Сесть в транспорт";
     public RideableKind Kind => kind;
     public bool IsOccupied => isOccupied;
-    public float SpeedKph => body.velocity.magnitude * 3.6f;
+    public float SpeedKph => body != null ? body.velocity.magnitude * 3.6f : 0f;
 
     private void Awake()
     {
@@ -63,7 +63,6 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
         GameSession.Instance?.ClearActiveVehicle(this);
     }
 
-    // Feed normalized values from keyboard or mobile on-screen controls.
     public void SetDriveInput(float move, float turn, bool braking)
     {
         if (!isOccupied) return;
@@ -75,19 +74,19 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
     private void FixedUpdate()
     {
         if (!isOccupied) return;
-
         float speedFactor = Mathf.Clamp01(1f - SpeedKph / Mathf.Max(1f, maxSpeedKph));
         float torque = motorTorque * speedFactor * throttle;
         if (kind == RideableKind.Bicycle) torque *= 0.45f;
 
-        foreach (WheelCollider wheel in driveWheels)
-            if (wheel != null) wheel.motorTorque = torque;
-
-        foreach (WheelCollider wheel in steerWheels)
-            if (wheel != null) wheel.steerAngle = steering * steeringAngle;
-
-        foreach (WheelCollider wheel in allWheels)
-            if (wheel != null) wheel.brakeTorque = brake * brakeTorque;
+        if (driveWheels != null)
+            foreach (WheelCollider wheel in driveWheels)
+                if (wheel != null) wheel.motorTorque = torque;
+        if (steerWheels != null)
+            foreach (WheelCollider wheel in steerWheels)
+                if (wheel != null) wheel.steerAngle = steering * steeringAngle;
+        if (allWheels != null)
+            foreach (WheelCollider wheel in allWheels)
+                if (wheel != null) wheel.brakeTorque = brake * brakeTorque;
 
         UpdateWheelVisuals();
         if (vehicleAnimator != null)
@@ -99,6 +98,7 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
 
     private void UpdateWheelVisuals()
     {
+        if (allWheels == null || wheelMeshes == null) return;
         int count = Mathf.Min(allWheels.Length, wheelMeshes.Length);
         for (int i = 0; i < count; i++)
         {
@@ -108,8 +108,6 @@ public sealed class RideableVehicle : MonoBehaviour, IInteractable
         }
     }
 
-    // A stylized sand-recovery bounce inspired by active suspension systems.
-    // Assign only to the special off-road Mercedes-inspired vehicle prefab.
     public bool TrySandBounce()
     {
         if (!isOccupied || !hasSandBounceMode || Time.time < nextBounceTime) return false;
