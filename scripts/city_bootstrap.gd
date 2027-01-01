@@ -42,7 +42,9 @@ func _setup_input() -> void:
 func _create_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 90.0
 	add_child(sun)
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
@@ -51,12 +53,19 @@ func _create_world() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.58, 0.63)
 	env.ambient_light_energy = 0.7
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.15
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	environment.environment = env
 	add_child(environment)
 
 	_make_box("Земля", Vector3(0, -0.55, 0), Vector3(180, 1, 180), Color(0.25, 0.42, 0.25))
 	_make_box("Главная дорога", Vector3(0, 0.02, 0), Vector3(12, 0.12, 180), Color(0.12, 0.13, 0.15))
 	_make_box("Поперечная дорога", Vector3(0, 0.03, 0), Vector3(180, 0.12, 10), Color(0.12, 0.13, 0.15))
+	_make_box("Тротуар", Vector3(8, 0.12, 0), Vector3(4, 0.24, 180), Color(0.48, 0.49, 0.47))
+	_make_box("Тротуар", Vector3(-8, 0.12, 0), Vector3(4, 0.24, 180), Color(0.48, 0.49, 0.47))
+	_make_box("Тротуар", Vector3(0, 0.12, 7), Vector3(180, 0.24, 4), Color(0.48, 0.49, 0.47))
+	_make_box("Тротуар", Vector3(0, 0.12, -7), Vector3(180, 0.24, 4), Color(0.48, 0.49, 0.47))
 	for i in range(-8, 9):
 		_make_box("Разметка", Vector3(0, 0.1, i * 10), Vector3(0.2, 0.025, 4), Color.WHITE, false)
 		_make_box("Разметка", Vector3(i * 10, 0.1, 0), Vector3(4, 0.025, 0.2), Color.WHITE, false)
@@ -73,6 +82,7 @@ func _create_world() -> void:
 			_make_box("Дом", Vector3(x * 17.0, h * 0.5, z * 17.0), size, color)
 	_make_box("Школа", Vector3(25, 4, 25), Vector3(18, 8, 14), Color(0.78, 0.72, 0.55))
 	_make_box("Вывеска школы", Vector3(25, 8.5, 17.8), Vector3(10, 1.2, 0.25), Color(0.1, 0.2, 0.45), false)
+	_create_street_furniture()
 
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var body := StaticBody3D.new() if solid else Node3D.new()
@@ -87,6 +97,8 @@ func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid :
 	material.albedo_color = color
 	mesh_instance.material_override = material
 	body.add_child(mesh_instance)
+	if label == "Дом":
+		_add_building_facade(body, size, color)
 	if solid:
 		var collision := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
@@ -227,3 +239,84 @@ func _create_repair_stations() -> void:
 	garage.station_title = "ГАРАЖ • РЕМОНТ АВТО"
 	add_child(garage)
 	garage.position = Vector3(-12, 0, -10)
+
+func _add_building_facade(parent: Node3D, size: Vector3, base_color: Color) -> void:
+	var floors := max(2, int(size.y / 3.2))
+	var columns := max(2, int(size.x / 2.8))
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.12, 0.24, 0.34)
+	glass.metallic = 0.35
+	glass.roughness = 0.22
+	var trim := StandardMaterial3D.new()
+	trim.albedo_color = base_color.lightened(0.16)
+	for floor_index in range(floors):
+		for col in range(columns):
+			var window := MeshInstance3D.new()
+			var pane := BoxMesh.new()
+			pane.size = Vector3(0.95, 1.25, 0.08)
+			window.mesh = pane
+			window.material_override = glass
+			window.position = Vector3(-size.x * 0.5 + 1.4 + col * (size.x - 2.0) / columns, -size.y * 0.5 + 1.9 + floor_index * 3.0, -size.z * 0.5 - 0.05)
+			parent.add_child(window)
+			var frame := MeshInstance3D.new()
+			var frame_mesh := BoxMesh.new()
+			frame_mesh.size = Vector3(1.12, 1.42, 0.07)
+			frame.mesh = frame_mesh
+			frame.material_override = trim
+			frame.position = window.position + Vector3(0, 0, 0.07)
+			parent.add_child(frame)
+			window.position.z -= 0.08
+
+func _create_street_furniture() -> void:
+	for z in range(-75, 76, 15):
+		for side in [-1.0, 1.0]:
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.09
+			pole_mesh.bottom_radius = 0.13
+			pole_mesh.height = 5.2
+			pole.mesh = pole_mesh
+			pole.position = Vector3(side * 9.2, 2.6, z)
+			var metal := StandardMaterial3D.new()
+			metal.albedo_color = Color(0.12, 0.14, 0.17)
+			pole.material_override = metal
+			add_child(pole)
+			var lamp := MeshInstance3D.new()
+			var lamp_mesh := BoxMesh.new()
+			lamp_mesh.size = Vector3(0.8, 0.12, 0.35)
+			lamp.mesh = lamp_mesh
+			lamp.position = Vector3(side * 8.9, 5.15, z)
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = Color(1.0, 0.83, 0.55)
+			glow.emission_enabled = true
+			glow.emission = Color(1.0, 0.72, 0.38)
+			glow.emission_energy_multiplier = 1.4
+			lamp.material_override = glow
+			add_child(lamp)
+	for x in range(-65, 66, 13):
+		for z in [-10.5, 10.5]:
+			_create_tree(Vector3(x, 0, z))
+
+func _create_tree(pos: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.18
+	trunk_mesh.bottom_radius = 0.28
+	trunk_mesh.height = 2.2
+	trunk.mesh = trunk_mesh
+	trunk.position = pos + Vector3(0, 1.1, 0)
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.25, 0.14, 0.08)
+	trunk.material_override = bark
+	add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.35
+	crown_mesh.height = 2.5
+	crown.mesh = crown_mesh
+	crown.position = pos + Vector3(0, 3.0, 0)
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color(0.12, 0.32, 0.16)
+	leaves.roughness = 0.9
+	crown.material_override = leaves
+	add_child(crown)
