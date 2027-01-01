@@ -17,6 +17,14 @@ public sealed class GameSession : MonoBehaviour
         Instance = this;
     }
 
+    public void BindRuntimePlayer(Transform runtimePlayer)
+    {
+        player = runtimePlayer;
+        playerController = runtimePlayer != null ? runtimePlayer.GetComponent<ThirdPersonController>() : null;
+        followCamera = Camera.main != null ? Camera.main.GetComponent<ThirdPersonCamera>() : null;
+        if (followCamera != null) followCamera.SetTarget(runtimePlayer);
+    }
+
     public void SetActiveVehicle(RideableVehicle vehicle)
     {
         if (vehicle == null || activeVehicle != null) return;
