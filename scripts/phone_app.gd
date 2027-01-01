@@ -18,9 +18,12 @@ const PARTS := [
 	{"id":"phone_part","title":"Экран / аккумулятор / разъём (набор)","price":3200,"category":"Телефоны"},
 	{"id":"tool_kit","title":"Набор отвёрток и медиаторов","price":1800,"category":"Инструменты"},
 	{"id":"cleaner","title":"Изопропиловый очиститель и щётки","price":650,"category":"Расходники"},
+	{"id":"adhesive","title":"Клей, проклейка и уплотнитель корпуса","price":900,"category":"Телефоны"},
 	{"id":"oil_filter","title":"Масло и фильтр двигателя","price":4200,"category":"Авто"},
 	{"id":"brake_kit","title":"Комплект тормозных колодок и жидкости","price":5600,"category":"Авто"},
-	{"id":"suspension_kit","title":"Комплект деталей подвески","price":8900,"category":"Авто"}
+	{"id":"suspension_kit","title":"Комплект деталей подвески","price":8900,"category":"Авто"},
+	{"id":"car_electrics","title":"Автомобильные предохранители и клеммы","price":1900,"category":"Авто"},
+	{"id":"cooling_kit","title":"Патрубки и охлаждающая жидкость","price":2600,"category":"Авто"}
 ]
 const REPAIR_TASKS := [
 	"Диагностика и проверка мультиметром",
