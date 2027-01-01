@@ -139,7 +139,8 @@ func _render_listing_rows(items: Array) -> void:
 			child.queue_free()
 	for listing in items:
 		var button := Button.new()
-		button.text = "%s\n%s ₽   •   %s км   •   Продавец: %s" % [listing.title, _money(int(listing.price)), _money(int(listing.mileage)), listing.seller]
+		var metric := "%s км" % _money(int(listing.mileage)) if str(listing.get("kind", "car")) == "car" else "Смартфон"
+		button.text = "%s\n%s ₽   •   %s   •   Продавец: %s" % [listing.title, _money(int(listing.price)), metric, listing.seller]
 		button.custom_minimum_size.y = 68
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_open_listing.bind(listing))
@@ -420,12 +421,14 @@ func _submit_offer(input: LineEdit) -> void:
 func _save_phone() -> void:
 	var config := ConfigFile.new()
 	config.set_value("phone", "conversations", conversations)
+	config.set_value("phone", "mail_items", mail_items)
 	config.save("user://phone.cfg")
 
 func _load_phone() -> void:
 	var config := ConfigFile.new()
 	if config.load("user://phone.cfg") == OK:
 		conversations = config.get_value("phone", "conversations", {})
+		mail_items = config.get_value("phone", "mail_items", mail_items)
 
 
 func _show_bank() -> void:
