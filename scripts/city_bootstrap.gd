@@ -28,7 +28,7 @@ func _ready() -> void:
 func _setup_input() -> void:
 	var actions := {
 		"move_forward": KEY_W, "move_back": KEY_S,
-		"move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT
+		"move_left": KEY_A, "move_right": KEY_D, "sprint": KEY_SHIFT,\n\t\t"interact": KEY_E, "brake": KEY_SPACE
 	}
 	for action in actions:
 		if not InputMap.has_action(action):
