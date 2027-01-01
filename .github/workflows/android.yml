@@ -30,35 +30,31 @@ jobs:
           sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" \
             "platform-tools" \
             "platforms;android-34" \
+            "build-tools;33.0.2" \
             "build-tools;34.0.0" \
             "ndk;23.2.8568313" \
             "cmake;3.10.2.4988404"
 
       - name: Configure Godot Android environment
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot/. ~/.config/godot/
-          fi
-          if [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/godot ~/.android
+          if [ -d /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ]; then
             cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
           fi
-          mkdir -p ~/.config/godot ~/.android
-          touch ~/.config/godot/editor_settings-4.3.tres
-          if ! grep -q 'export/android/java_sdk_path' ~/.config/godot/editor_settings-4.3.tres; then
-            echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> ~/.config/godot/editor_settings-4.3.tres
-          fi
-          if ! grep -q 'export/android/android_sdk_path' ~/.config/godot/editor_settings-4.3.tres; then
-            echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> ~/.config/godot/editor_settings-4.3.tres
-          fi
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
-              -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
-          ls -la ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          cat > ~/.config/godot/editor_settings-4.3.tres <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          test -s ~/.android/debug.keystore
           test -d "${ANDROID_SDK_ROOT}/platforms/android-34"
-          test -d "${ANDROID_SDK_ROOT}/build-tools/34.0.0"
+          test -d "${ANDROID_SDK_ROOT}/build-tools/33.0.2"
+          test -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
       - name: Import project resources
         run: godot --headless --editor --path . --import
