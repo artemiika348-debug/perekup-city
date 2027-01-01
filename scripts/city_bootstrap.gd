@@ -218,7 +218,7 @@ func _create_repair_stations() -> void:
 	home_desk.station_kind = "phone"
 	home_desk.station_title = "ДОМАШНИЙ СТОЛ • РЕМОНТ ТЕЛЕФОНОВ"
 	add_child(home_desk)
-	home_desk.position = Vector3(-48, 0, -48)
+	home_desk.position = Vector3(-12, 0, -25)
 
 	var garage := RepairStation.new()
 	garage.name = "Гараж / сарай"
