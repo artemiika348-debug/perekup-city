@@ -12,7 +12,8 @@ This is the Godot migration branch. The previous Unity prototype is preserved on
 - Third-person character movement, camera follow, keyboard and basic touch controls.
 - Persistent wallet (25,000 ₽ start), car dealership buy/sell loop, and a simple drivable car.
 - School attendance interaction with a 500 ₽ allowance penalty for skipping.
-- In-game smartphone with searchable car listings, vehicle inspection reports, seller chats, price offers/negotiation, and an email inbox.
+- In-game smartphone with searchable car listings, vehicle inspection reports, seller chats, price offers/negotiation, an email inbox, and a fictional Bank app.
+- Bank app: virtual debit account, cash deposits and withdrawals, player-to-NPC transfer simulation, and saved transaction history.
 - Seller conversations persist in a separate local phone save file.
 - Two-finger mobile movement/look input plus an on-screen action/exit button.
 - Intro story from birth through kindergarten and school to ninth grade (age 15).
