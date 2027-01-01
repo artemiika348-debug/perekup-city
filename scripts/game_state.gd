@@ -12,6 +12,8 @@ var money: int = STARTING_MONEY
 var bank_balance: int = 0
 var bank_transactions: Array[Dictionary] = []
 var has_car := false
+var owned_phones: Array[Dictionary] = []
+var completed_orders: Array[String] = []
 var school_day := 1
 var attended_today := false
 var skipped_days := 0
@@ -52,6 +54,37 @@ func _record_bank_transaction(label: String, amount: int) -> void:
 	bank_transactions.push_front({"label": label, "amount": amount, "date": "Сегодня"})
 	while bank_transactions.size() > 30:
 		bank_transactions.pop_back()
+
+func buy_phone(phone: Dictionary) -> bool:
+	var price := int(phone.get("price", 0))
+	if price <= 0 or money < price:
+		return false
+	money -= price
+	owned_phones.append(phone.duplicate(true))
+	money_changed.emit(money)
+	_save_game()
+	return true
+
+func dismantle_phone(index: int) -> Dictionary:
+	if index < 0 or index >= owned_phones.size():
+		return {}
+	var phone: Dictionary = owned_phones[index]
+	owned_phones.remove_at(index)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var payout := int(phone.get("price", 0) * rng.randf_range(0.18, 0.48))
+	var quality := "Хорошие детали" if payout > int(phone.get("price", 0) * 0.32) else "Часть деталей неисправна"
+	add_money(payout)
+	_save_game()
+	return {"payout": payout, "quality": quality, "model": str(phone.get("title", "Телефон"))}
+
+func complete_order(order_id: String, reward: int) -> bool:
+	if completed_orders.has(order_id):
+		return false
+	completed_orders.append(order_id)
+	add_money(reward)
+	_save_game()
+	return true
 
 func can_afford(amount: int) -> bool:
 	return money >= amount
@@ -107,6 +140,8 @@ func _save_game() -> void:
 	config.set_value("bank", "balance", bank_balance)
 	config.set_value("bank", "transactions", bank_transactions)
 	config.set_value("player", "has_car", has_car)
+	config.set_value("player", "owned_phones", owned_phones)
+	config.set_value("orders", "completed", completed_orders)
 	config.set_value("school", "day", school_day)
 	config.set_value("school", "skipped_days", skipped_days)
 	config.save("user://savegame.cfg")
@@ -119,5 +154,7 @@ func _load_game() -> void:
 	bank_balance = int(config.get_value("bank", "balance", 0))
 	bank_transactions = config.get_value("bank", "transactions", [])
 	has_car = bool(config.get_value("player", "has_car", false))
+	owned_phones = config.get_value("player", "owned_phones", [])
+	completed_orders = config.get_value("orders", "completed", [])
 	school_day = int(config.get_value("school", "day", 1))
 	skipped_days = int(config.get_value("school", "skipped_days", 0))
