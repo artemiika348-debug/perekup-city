@@ -67,9 +67,6 @@ func finish_school_day(attended: bool) -> void:
 	_save_game()
 
 func _save_game() -> void:
-	var file := FileAccess.open("user://savegame.cfg", FileAccess.WRITE)
-	if file == null:
-		return
 	var config := ConfigFile.new()
 	config.set_value("player", "money", money)
 	config.set_value("player", "has_car", has_car)
