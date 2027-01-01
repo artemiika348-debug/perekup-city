@@ -16,6 +16,7 @@ var camera_yaw := 0.0
 var camera_pitch := -0.22
 
 func _ready() -> void:
+	add_to_group("player")
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.42
