@@ -92,3 +92,10 @@ func _exit_vehicle() -> void:
 	player.set_physics_process(true)
 	driver = null
 	GameState.status_changed.emit("Ты вышел из машины.")
+
+
+func is_driven() -> bool:
+	return driver != null
+
+func mobile_exit() -> void:
+	_exit_vehicle()
