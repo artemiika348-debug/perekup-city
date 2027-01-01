@@ -66,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			look_delta += event.relative
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		look_delta += event.relative
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		_try_interact()
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2(
